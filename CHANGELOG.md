@@ -1,0 +1,6 @@
+# Changelog
+
+Versions of `com.meirra/api` published to the official MCP Registry, newest first.
+
+- 1.6.3 (2026-11-30)
+- 1.6.2 (2026-11-30)
