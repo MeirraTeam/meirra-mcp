@@ -1,5 +1,7 @@
 # Meirra API MCP server
 
+[![mcptry](https://mcptry.com/badge/com.meirra/api)](https://mcptry.com/servers/com.meirra/api)
+
 SEO reports, site audits, SERP checks and email verification, paid from a prepaid API wallet.
 
 This repository holds the public connection details for the hosted, remote MCP server `com.meirra/api`. It contains no server code: the server runs at `https://api.meirra.com/mcp` (Streamable HTTP). It is generated from the official MCP Registry entry and the server's own `tools/list`, so it always matches what is served.
