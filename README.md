@@ -4,7 +4,7 @@ SEO reports, site audits, SERP checks and email verification, paid from a prepai
 
 This repository holds the public connection details for the hosted, remote MCP server `com.meirra/api`. It contains no server code: the server runs at `https://api.meirra.com/mcp` (Streamable HTTP). It is generated from the official MCP Registry entry and the server's own `tools/list`, so it always matches what is served.
 
-- Registry entry: `com.meirra/api` version 1.6.3
+- Registry entry: `com.meirra/api` version 1.6.4
 - Documentation: https://www.meirra.com/help/api/mcp
 - Get an API key: https://www.meirra.com/developers
 
