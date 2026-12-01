@@ -4,7 +4,7 @@
 
 SEO reports, site audits, SERP checks and email verification, paid from a prepaid API wallet.
 
-This repository holds the public connection details for the hosted, remote MCP server `com.meirra/api`. It contains no server code: the server runs at `https://api.meirra.com/mcp` (Streamable HTTP). It is generated from the official MCP Registry entry and the server's own `tools/list`, so it always matches what is served.
+This repository holds the public connection details for the hosted MCP server `com.meirra/api` at `https://api.meirra.com/mcp` (Streamable HTTP), and a small open-source local server that offers the same tools over stdio. The local server has no dependencies at run time and calls only the public Meirra REST API at `https://api.meirra.com` with your own API key. Everything here is generated from the official MCP Registry entry, the server's own `tools/list` and the public API description, so it always matches what is served.
 
 - Registry entry: `com.meirra/api` version 1.7.1
 - Documentation: https://www.meirra.com/help/api/mcp
@@ -35,8 +35,46 @@ This repository holds the public connection details for the hosted, remote MCP s
 - Claude Code: see [examples/claude-code.sh](examples/claude-code.sh).
 - Cursor: add [examples/cursor-mcp.json](examples/cursor-mcp.json) to `~/.cursor/mcp.json`; the key is read from the `MEIRRA_API_KEY` environment variable.
 - VS Code: add [examples/vscode-mcp.json](examples/vscode-mcp.json) to your MCP configuration.
-- Clients that only start local (stdio) servers: build the [Dockerfile](Dockerfile), which runs a small stdio proxy to the hosted server: `docker build -t meirra-mcp .` then `docker run -i --rm -e MEIRRA_API_KEY meirra-mcp`.
-- Any other MCP client: point it at the URL above with the same header.
+- Any other MCP client: point it at the URL above with the same header, or run the local server below.
+
+## Run it locally (stdio)
+
+The local server in [src](src) offers the same 10 tools over stdio. It needs Node.js 20 or later, has no dependencies at run time, and sends each call to the matching public REST endpoint at `https://api.meirra.com` with your key; it contacts nothing else.
+
+```sh
+npm install
+npm test
+node dist/src/index.js   # reads MEIRRA_API_KEY from the environment
+```
+
+Or build and run the [Dockerfile](Dockerfile), which also runs the tests:
+
+```sh
+docker build -t meirra-mcp .
+docker run -i --rm -e MEIRRA_API_KEY meirra-mcp
+```
+
+To start it from an MCP client, use the command form:
+
+```json
+{
+  "mcpServers": {
+    "meirra": {
+      "command": "docker",
+      "args": [
+        "run",
+        "-i",
+        "--rm",
+        "-e",
+        "MEIRRA_API_KEY",
+        "meirra-mcp"
+      ]
+    }
+  }
+}
+```
+
+Without a key, `initialize` and `tools/list` still work, and each tool answers with a message saying how to set `MEIRRA_API_KEY` instead of calling the API.
 
 ## Authentication
 
@@ -71,7 +109,7 @@ Read the prepaid API wallet of the account this API key belongs to: the balance,
 
 ### `run_seo_report`: Run SEO report
 
-Start an SEO report for one URL. Returns a jobId straight away; call get_job with it for the report. Spends credits from the prepaid API wallet at the same price as the REST call; the result states `cost_pence` and `balance_after`.
+Start an SEO report for one URL. Returns a jobId straight away; call get_job with it for the report. To find where a domain ranks for one keyword, use check_serp instead. Spends credits from the prepaid API wallet at the same price as the REST call; the result states `cost_pence` and `balance_after`.
 
 Arguments:
 
@@ -99,7 +137,7 @@ Arguments:
 
 ### `check_serp`: Check search ranking
 
-Find where a domain ranks in search results for one keyword, in a country (default GB) and language (default en). Spends credits from the prepaid API wallet at the same price as the REST call; the result states `cost_pence` and `balance_after`.
+Find where a domain ranks in search results for one keyword, in a country (default GB) and language (default en); the answer comes back in this call. For a full SEO report on one page, use run_seo_report instead. Spends credits from the prepaid API wallet at the same price as the REST call; the result states `cost_pence` and `balance_after`.
 
 Arguments:
 
@@ -129,7 +167,7 @@ Arguments:
 
 ### `list_event_types`: List my event types
 
-List the active event types of this account's booking calendar: id, name, description, duration in minutes, and whether a booking needs your confirmation or is paid by the guest. Free and read-only. Use an id with get_availability.
+List the active event types of this account's booking calendar: id, name, description, duration in minutes, and whether a booking needs your confirmation or is paid by the guest. Free and read-only. Use an id with get_availability. The calendar tools only read: guests book through your booking page, and no MCP tool creates or changes a booking.
 
 ### `get_availability`: Get bookable slots
 

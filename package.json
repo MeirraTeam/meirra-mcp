@@ -1,0 +1,42 @@
+{
+  "name": "meirra-mcp",
+  "version": "1.7.1",
+  "description": "Local stdio MCP server for the Meirra API: SEO reports, site audits, search rankings, email verification and calendar reads, with your own API key.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "meirra-mcp": "dist/src/index.js"
+  },
+  "main": "dist/src/index.js",
+  "files": [
+    "dist/src"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/src/index.js",
+    "test": "npm run build && node --test dist/test/*.test.js"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "typescript": "5.9.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MeirraTeam/meirra-mcp.git"
+  },
+  "homepage": "https://www.meirra.com/help/api/mcp",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "mcp-server",
+    "seo",
+    "site-audit",
+    "serp",
+    "email-verification",
+    "meirra"
+  ]
+}
