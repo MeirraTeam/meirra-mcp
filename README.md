@@ -82,13 +82,15 @@ Every tool call, free or paid, needs a Meirra API key, sent as `Authorization: B
 
 ## Pricing
 
-Paid tools spend credits from a prepaid API wallet at the same price as the matching REST call, and every result states `cost_pence` and `balance_after`. An optional `idempotency_key` makes a retry safe: a repeat with the same key and arguments within 24 hours returns the first result and is not billed again. Read-only tools are free.
+Paid tools spend credits from a prepaid API wallet at the same price as the matching REST call. Through the hosted server every result states `cost_pence` and `balance_after`; the local server returns the REST answer, so call `get_account` there to see the balance. An optional `idempotency_key` makes a retry safe: a repeat with the same key and arguments within 24 hours returns the first result and is not billed again. Read-only tools are free.
 
 ## Claude plugin
 
 [plugins/meirra](plugins/meirra) is a Claude plugin: the same server by URL, plus skills that teach Claude when and how to use each tool. In Claude Code, install it with `/plugin install meirra --marketplace MeirraTeam/meirra-mcp`.
 
 ## Tools
+
+The descriptions below are the hosted server's. The local server offers the same tools and arguments; where a description says a result states `cost_pence` and `balance_after`, the local server says to call `get_account` for the balance instead.
 
 | Tool | What it does | Read-only | Idempotent |
 | --- | --- | --- | --- |
