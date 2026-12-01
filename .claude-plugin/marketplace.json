@@ -1,0 +1,16 @@
+{
+  "name": "meirra",
+  "description": "The Meirra plugin for Claude: the Meirra connector with skills for SEO reports, ranking checks and email verification.",
+  "owner": {
+    "name": "Meirra",
+    "email": "hello@meirra.com"
+  },
+  "plugins": [
+    {
+      "name": "meirra",
+      "source": "./plugins/meirra",
+      "description": "SEO reports, site audits, search ranking checks and email verification in Claude, through the Meirra connector.",
+      "version": "1.7.1"
+    }
+  ]
+}

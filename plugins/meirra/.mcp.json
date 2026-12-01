@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "meirra": {
+      "type": "http",
+      "url": "https://api.meirra.com/mcp"
+    }
+  }
+}

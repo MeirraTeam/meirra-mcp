@@ -6,7 +6,7 @@ SEO reports, site audits, SERP checks and email verification, paid from a prepai
 
 This repository holds the public connection details for the hosted, remote MCP server `com.meirra/api`. It contains no server code: the server runs at `https://api.meirra.com/mcp` (Streamable HTTP). It is generated from the official MCP Registry entry and the server's own `tools/list`, so it always matches what is served.
 
-- Registry entry: `com.meirra/api` version 1.6.4
+- Registry entry: `com.meirra/api` version 1.7.1
 - Documentation: https://www.meirra.com/help/api/mcp
 - Get an API key: https://www.meirra.com/developers
 
@@ -18,6 +18,10 @@ Every call needs a Meirra API key, sent as `Authorization: Bearer <key>`. `initi
 - Cursor: add [examples/cursor-mcp.json](examples/cursor-mcp.json) to `~/.cursor/mcp.json`; the key is read from the `MEIRRA_API_KEY` environment variable.
 - VS Code: add [examples/vscode-mcp.json](examples/vscode-mcp.json) to your MCP configuration.
 - Any other MCP client: point it at the URL above with the same header.
+
+## Claude plugin
+
+[plugins/meirra](plugins/meirra) is a Claude plugin: the same server by URL, plus skills that teach Claude when and how to use each tool. In Claude Code, install it with `/plugin install meirra --marketplace MeirraTeam/meirra-mcp`.
 
 ## Tools
 

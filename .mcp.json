@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "meirra": {
+      "type": "http",
+      "url": "https://api.meirra.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${MEIRRA_API_KEY}"
+      }
+    }
+  }
+}

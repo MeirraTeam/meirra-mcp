@@ -1,0 +1,21 @@
+{
+  "name": "meirra",
+  "displayName": "Meirra",
+  "version": "1.7.1",
+  "description": "SEO reports, site audits, search ranking checks and email verification in Claude, through the Meirra connector.",
+  "author": {
+    "name": "Meirra",
+    "email": "hello@meirra.com",
+    "url": "https://www.meirra.com"
+  },
+  "homepage": "https://www.meirra.com/help/api/mcp",
+  "privacyPolicyUrl": "https://www.meirra.com/legal/privacy-policy",
+  "repository": "https://github.com/MeirraTeam/meirra-mcp",
+  "license": "MIT",
+  "keywords": [
+    "seo",
+    "site-audit",
+    "search-ranking",
+    "email-verification"
+  ]
+}
