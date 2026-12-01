@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://www.meirra.com/help/api/mcp
+    about: How to connect, authenticate and use each tool.
+  - name: Get an API key
+    url: https://www.meirra.com/developers
+    about: Create a key for the paid tools.
