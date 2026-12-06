@@ -2,7 +2,7 @@
 // Nothing else is contacted, and the key is sent only to the API base below.
 
 import { SERVER_VERSION } from './tools.js';
-import type { FetchLike, JsonObject, ToolEntry, ToolResult } from './types.js';
+import type { FetchLike, JsonObject, ResourceEntry, ToolEntry, ToolResult } from './types.js';
 
 export const API_BASE = 'https://api.meirra.com';
 export const DEVELOPERS_PAGE = 'https://www.meirra.com/developers';
@@ -131,4 +131,35 @@ export async function callTool(entry: ToolEntry, rawArgs: unknown, options: Call
     return textResult(JSON.stringify({ status, ...detail }), true);
   }
   return textResult(text, false, isPlainObject(parsed) ? parsed : undefined);
+}
+
+/**
+ * Reads one resource from the public API: the `data` of a /v1 envelope as JSON, or the
+ * plain text. The key is sent only when the resource needs it, and only to the API base.
+ */
+export async function readResource(entry: ResourceEntry, options: CallOptions): Promise<{ text: string } | { problem: string }> {
+  const credential = options.credential && options.credential.trim() ? options.credential.trim() : undefined;
+  if (entry.needsCredential && !credential) {
+    return { problem: `This resource needs a Meirra API key. Set the MEIRRA_API_KEY environment variable to your key; create one at ${DEVELOPERS_PAGE}.` };
+  }
+  const url = new URL(entry.rest.path, API_BASE);
+  if (url.origin !== API_BASE) return { problem: 'The request URL left the API base.' };
+  const headers: Record<string, string> = { accept: entry.mimeType === 'application/json' ? 'application/json' : 'text/plain', 'user-agent': `meirra-mcp/${SERVER_VERSION}` };
+  if (entry.needsCredential && credential) headers.authorization = `Bearer ${credential}`;
+  let text: string;
+  try {
+    const response = await options.fetch(url.toString(), { method: 'GET', headers, redirect: 'error', signal: options.signal });
+    text = await response.text();
+    if (!response.ok) return { problem: `The Meirra API answered HTTP ${response.status} for this resource.` };
+  } catch {
+    return { problem: 'The request to the Meirra API could not be completed. Check your network connection and try again.' };
+  }
+  if (text.length > MAX_RESPONSE_CHARS) return { problem: 'The resource is larger than this server returns.' };
+  if (!entry.rest.envelope) return { text };
+  try {
+    const parsed = JSON.parse(text) as { data?: unknown };
+    return { text: JSON.stringify(parsed.data ?? null) };
+  } catch {
+    return { problem: 'The Meirra API answer was not JSON.' };
+  }
 }

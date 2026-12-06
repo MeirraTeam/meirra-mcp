@@ -3,7 +3,7 @@
 
 import type { ToolEntry } from './types.js';
 
-export const SERVER_VERSION = "1.7.1";
+export const SERVER_VERSION = "1.11.0";
 
 export const TOOLS: ReadonlyArray<ToolEntry> = [
   {
@@ -150,6 +150,93 @@ export const TOOLS: ReadonlyArray<ToolEntry> = [
       method: "GET",
       path: "/v1/jobs/{id}",
       operationId: "getJob",
+      keyless: false,
+      pathParams: {
+        id: "jobId",
+      },
+    },
+  },
+  {
+    tool: {
+      name: "list_jobs",
+      title: "List my jobs",
+      description: "List the async jobs this account started (SEO reports, site audits, page fetches, AI batches), newest first: id, status, type, start and finish times. Optionally only one status (pending, queued, running, completed, failed, cancelled); page with limit and offset. Free and read-only, no result bodies. Use it to find a lost jobId or see what is still pending; read a result with get_job, stop a pending job with cancel_job.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          status: {
+            description: "Only jobs in this status. Omit for every status.",
+            type: "string",
+            enum: [
+              "pending",
+              "queued",
+              "running",
+              "completed",
+              "failed",
+              "cancelled",
+            ],
+          },
+          limit: {
+            default: 20,
+            description: "How many jobs to return, newest first (1 to 100, default 20). `hasMore` says when more exist.",
+            type: "integer",
+            minimum: 1,
+            maximum: 100,
+          },
+          offset: {
+            default: 0,
+            description: "How many of the newest jobs to skip, for the next page (default 0).",
+            type: "integer",
+            minimum: 0,
+            maximum: 10000,
+          },
+        },
+      },
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
+    },
+    route: {
+      method: "GET",
+      path: "/v1/jobs",
+      operationId: "listJobs",
+      keyless: false,
+      pathParams: {},
+    },
+  },
+  {
+    tool: {
+      name: "cancel_job",
+      title: "Cancel a pending job",
+      description: "Cancel a report or audit that is still pending, before a worker picks it up. Free: a cancel never charges, and the charge taken when the job started goes back to the wallet; `refund` in the result says what happened (an AI batch is billed per success, so nothing was taken). A queued, running, completed or failed job cannot be cancelled. Repeating it on a cancelled job changes nothing.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          jobId: {
+            type: "string",
+            format: "uuid",
+            pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$",
+            description: "The `jobId` of a pending job, as returned by run_seo_report, run_site_audit or list_jobs.",
+          },
+        },
+        required: [
+          "jobId",
+        ],
+      },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: true,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
+    },
+    route: {
+      method: "POST",
+      path: "/v1/jobs/{id}/cancel",
+      operationId: "cancelJob",
       keyless: false,
       pathParams: {
         id: "jobId",

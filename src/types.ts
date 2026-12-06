@@ -33,3 +33,24 @@ export interface ToolResult {
   structuredContent?: JsonObject;
   isError: boolean;
 }
+
+/** One MCP prompt: a fixed task recipe. `{{name}}` in the template is filled with the argument as a JSON string. */
+export interface PromptEntry {
+  name: string;
+  title: string;
+  description: string;
+  arguments: ReadonlyArray<{ name: string; description: string; required: boolean; default?: string }>;
+  tools: ReadonlyArray<string>;
+  template: string;
+}
+
+/** One MCP resource and the public REST read behind it. */
+export interface ResourceEntry {
+  uri: string;
+  name: string;
+  title: string;
+  description: string;
+  mimeType: string;
+  needsCredential: boolean;
+  rest: { method: 'GET'; path: string; envelope: boolean };
+}

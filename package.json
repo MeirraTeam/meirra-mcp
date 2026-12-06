@@ -1,7 +1,7 @@
 {
   "name": "meirra-mcp",
-  "version": "1.7.1",
-  "description": "Local stdio MCP server for the Meirra API: SEO reports, site audits, search rankings, email verification and calendar reads, with your own API key.",
+  "version": "1.11.0",
+  "description": "Local stdio MCP server for the Meirra API: SEO reports, site audits, search rankings, email verification, job management and calendar reads, with prompts and resources, using your own API key.",
   "license": "MIT",
   "private": true,
   "type": "module",

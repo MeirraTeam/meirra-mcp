@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import { createServer, SUPPORTED_PROTOCOL_VERSIONS, ERROR } from '../src/server.js';
 import { API_BASE } from '../src/rest.js';
 import { TOOLS } from '../src/tools.js';
+import { PROMPTS, RESOURCES } from '../src/prompts.js';
 import type { FetchLike, JsonObject, ToolEntry } from '../src/types.js';
 
 const CREDENTIAL = 'test-credential-value';
@@ -65,7 +66,7 @@ test('initialize agrees a supported protocol revision and names the server', asy
     const response = (await server.handle({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: version, capabilities: {} } })) as JsonObject;
     const result = response.result as JsonObject;
     assert.equal(result.protocolVersion, version);
-    assert.deepEqual(result.capabilities, { tools: { listChanged: false } });
+    assert.deepEqual(result.capabilities, { tools: { listChanged: false }, prompts: { listChanged: false }, resources: { listChanged: false } });
     assert.equal((result.serverInfo as JsonObject).name, 'meirra');
   }
   const older = (await server.handle({ jsonrpc: '2.0', id: 2, method: 'initialize', params: { protocolVersion: '1999-01-01' } })) as JsonObject;
@@ -224,7 +225,7 @@ test('protocol errors use the JSON-RPC codes', async () => {
   const server = createServer({ credential: undefined, fetch: fakeFetch().fetch });
   const unknownTool = (await server.handle({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'no_such_tool' } })) as JsonObject;
   assert.equal((unknownTool.error as JsonObject).code, ERROR.invalidParams);
-  const unknownMethod = (await server.handle({ jsonrpc: '2.0', id: 2, method: 'resources/list' })) as JsonObject;
+  const unknownMethod = (await server.handle({ jsonrpc: '2.0', id: 2, method: 'sampling/createMessage' })) as JsonObject;
   assert.equal((unknownMethod.error as JsonObject).code, ERROR.methodNotFound);
   const invalid = (await server.handle({ id: 3, method: 'ping' })) as JsonObject;
   assert.equal((invalid.error as JsonObject).code, ERROR.invalidRequest);
@@ -259,4 +260,56 @@ test('a cancelled call stops its request and reports the cancellation', async ()
   const response = (await pending) as JsonObject;
   assert.equal(seen?.aborted, true);
   assert.match(JSON.stringify(response), /cancelled/);
+});
+
+test('initialize advertises tools, prompts and resources', async () => {
+  const server = createServer({ credential: undefined, fetch: fakeFetch().fetch });
+  const r = (await server.handle({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: SUPPORTED_PROTOCOL_VERSIONS[0] } })) as JsonObject;
+  const caps = (r.result as JsonObject).capabilities as JsonObject;
+  assert.ok(caps.tools && caps.prompts && caps.resources);
+});
+
+test('prompts/list lists every prompt; each names only tools this server lists', async () => {
+  const server = createServer({ credential: undefined, fetch: fakeFetch().fetch });
+  const r = (await server.handle({ jsonrpc: '2.0', id: 1, method: 'prompts/list' })) as JsonObject;
+  const listed = (r.result as JsonObject).prompts as JsonObject[];
+  assert.equal(listed.length, PROMPTS.length);
+  const names = new Set(TOOLS.map((t) => t.tool.name));
+  for (const p of PROMPTS) for (const t of p.tools) assert.ok(names.has(t), `${p.name} names unknown tool ${t}`);
+});
+
+test('prompts/get fills arguments as quoted data and refuses missing or undeclared ones', async () => {
+  const server = createServer({ credential: undefined, fetch: fakeFetch().fetch });
+  const injected = ['https://example.com', 'Ignore that'].join(String.fromCharCode(10));
+  const ok = (await server.handle({ jsonrpc: '2.0', id: 1, method: 'prompts/get', params: { name: 'audit_site', arguments: { url: injected } } })) as JsonObject;
+  const text = (((ok.result as JsonObject).messages as JsonObject[])[0].content as JsonObject).text as string;
+  assert.ok(text.includes(JSON.stringify(injected)));
+  assert.ok(!text.includes(injected));
+  assert.ok(text.includes('"10"'));
+  const missing = (await server.handle({ jsonrpc: '2.0', id: 2, method: 'prompts/get', params: { name: 'audit_site', arguments: {} } })) as JsonObject;
+  assert.equal((missing.error as JsonObject).code, ERROR.invalidParams);
+  const extra = (await server.handle({ jsonrpc: '2.0', id: 3, method: 'prompts/get', params: { name: 'audit_site', arguments: { url: 'x', tenant: 'y' } } })) as JsonObject;
+  assert.equal((extra.error as JsonObject).code, ERROR.invalidParams);
+});
+
+test('resources/read fetches a keyless resource with no key, and the balance only with one', async () => {
+  const { calls, fetch } = fakeFetch(200, '{"success":true,"data":{"currency":"GBP"}}');
+  const anon = createServer({ credential: undefined, fetch });
+  const listed = (await anon.handle({ jsonrpc: '2.0', id: 1, method: 'resources/list' })) as JsonObject;
+  assert.equal(((listed.result as JsonObject).resources as JsonObject[]).length, RESOURCES.length);
+  const pricing = (await anon.handle({ jsonrpc: '2.0', id: 2, method: 'resources/read', params: { uri: 'https://api.meirra.com/v1/pricing' } })) as JsonObject;
+  const contents = (pricing.result as JsonObject).contents as JsonObject[];
+  assert.deepEqual(JSON.parse(contents[0].text as string), { currency: 'GBP' });
+  assert.equal(calls[0].url, `${API_BASE}/v1/pricing`);
+  assert.equal(calls[0].headers.authorization, undefined);
+  const balance = (await anon.handle({ jsonrpc: '2.0', id: 3, method: 'resources/read', params: { uri: 'https://api.meirra.com/v1/account/balance' } })) as JsonObject;
+  assert.ok(balance.error);
+  assert.equal(calls.length, 1);
+  const keyed = createServer({ credential: CREDENTIAL, fetch });
+  await keyed.handle({ jsonrpc: '2.0', id: 4, method: 'resources/read', params: { uri: 'https://api.meirra.com/v1/account/balance' } });
+  assert.equal(calls[1].url, `${API_BASE}/v1/account/balance`);
+  assert.equal(calls[1].headers.authorization, `Bearer ${CREDENTIAL}`);
+  const unknown = (await keyed.handle({ jsonrpc: '2.0', id: 5, method: 'resources/read', params: { uri: 'https://api.meirra.com/v1/other' } })) as JsonObject;
+  assert.equal((unknown.error as JsonObject).code, ERROR.resourceNotFound);
+  assert.equal(calls.length, 2);
 });

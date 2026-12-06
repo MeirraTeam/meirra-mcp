@@ -10,7 +10,7 @@
       "name": "meirra",
       "source": "./plugins/meirra",
       "description": "SEO reports, site audits, search ranking checks and email verification in Claude, through the Meirra connector.",
-      "version": "1.7.1"
+      "version": "1.11.0"
     }
   ]
 }

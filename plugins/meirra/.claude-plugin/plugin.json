@@ -1,7 +1,7 @@
 {
   "name": "meirra",
   "displayName": "Meirra",
-  "version": "1.7.1",
+  "version": "1.11.0",
   "description": "SEO reports, site audits, search ranking checks and email verification in Claude, through the Meirra connector.",
   "author": {
     "name": "Meirra",

@@ -6,7 +6,7 @@ SEO reports, site audits, SERP checks and email verification, paid from a prepai
 
 This repository holds the public connection details for the hosted MCP server `com.meirra/api` at `https://api.meirra.com/mcp` (Streamable HTTP), and a small open-source local server that offers the same tools over stdio. The local server has no dependencies at run time and calls only the public Meirra REST API at `https://api.meirra.com` with your own API key. Everything here is generated from the official MCP Registry entry, the server's own `tools/list` and the public API description, so it always matches what is served.
 
-- Registry entry: `com.meirra/api` version 1.7.1
+- Registry entry: `com.meirra/api` version 1.11.0
 - Documentation: https://www.meirra.com/help/api/mcp
 - Get an API key: https://www.meirra.com/developers
 
@@ -39,7 +39,7 @@ This repository holds the public connection details for the hosted MCP server `c
 
 ## Run it locally (stdio)
 
-The local server in [src](src) offers the same 10 tools over stdio. It needs Node.js 20 or later, has no dependencies at run time, and sends each call to the matching public REST endpoint at `https://api.meirra.com` with your key; it contacts nothing else.
+The local server in [src](src) offers the same 12 tools over stdio. It needs Node.js 20 or later, has no dependencies at run time, and sends each call to the matching public REST endpoint at `https://api.meirra.com` with your key; it contacts nothing else.
 
 ```sh
 npm install
@@ -98,6 +98,8 @@ The descriptions below are the hosted server's. The local server offers the same
 | `run_seo_report` | Run SEO report | no | no |
 | `run_site_audit` | Run site audit | no | no |
 | `get_job` | Get job result | yes | yes |
+| `list_jobs` | List my jobs | yes | yes |
+| `cancel_job` | Cancel a pending job | no | yes |
 | `check_serp` | Check search ranking | no | no |
 | `verify_email` | Verify email address | no | no |
 | `search_docs` | Search the API docs | yes | yes |
@@ -136,6 +138,24 @@ Read the status and, once complete, the result of a report or audit started by r
 Arguments:
 
   - `jobId` (required): The `jobId` returned by run_seo_report or run_site_audit.
+
+### `list_jobs`: List my jobs
+
+List the async jobs this account started (SEO reports, site audits, page fetches, AI batches), newest first: id, status, type, start and finish times. Optionally only one status (pending, queued, running, completed, failed, cancelled); page with limit and offset. Free and read-only, no result bodies. Use it to find a lost jobId or see what is still pending; read a result with get_job, stop a pending job with cancel_job.
+
+Arguments:
+
+  - `status`: Only jobs in this status. Omit for every status.
+  - `limit`: How many jobs to return, newest first (1 to 100, default 20). `hasMore` says when more exist.
+  - `offset`: How many of the newest jobs to skip, for the next page (default 0).
+
+### `cancel_job`: Cancel a pending job
+
+Cancel a report or audit that is still pending, before a worker picks it up. Free: a cancel never charges, and the charge taken when the job started goes back to the wallet; `refund` in the result says what happened (an AI batch is billed per success, so nothing was taken). A queued, running, completed or failed job cannot be cancelled. Repeating it on a cancelled job changes nothing.
+
+Arguments:
+
+  - `jobId` (required): The `jobId` of a pending job, as returned by run_seo_report, run_site_audit or list_jobs.
 
 ### `check_serp`: Check search ranking
 
